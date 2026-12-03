@@ -6,42 +6,30 @@
 #' @returns A list with cleaned measurements and event indicators
 process_data <- function(time, measure) {
   if (length(time) != length(measure)) {
-    stop("time and measure must have the same length.")
+    stop("time and measure must have the same length.", call. = FALSE)
   }
-  if (all(is.na(measure))) {
-    stop("Must have at least one non-missing value.")
+  observed <- !is.na(measure)
+  if (!any(observed)) {
+    stop("Must have at least one non-missing value.", call. = FALSE)
   }
-
-  na_indices <- which(is.na(measure))
+  idx <- seq_along(measure)
+  first_obs <- min(idx[observed])
+  last_obs <- max(idx[observed])
   measure_clean <- measure
-  observed_indices <- which(!is.na(measure))
-  first_val_index <- min(observed_indices)
-  last_val_index <- max(observed_indices)
 
-  # Interpolate embedded missing values only
-  if (length(na_indices) > 0) {
-    if (length(observed_indices) >= 2) {
-      interp_fun <- stats::approxfun(
-        x = time[!is.na(measure)],
-        y = measure[!is.na(measure)],
-        rule = 1
-      )
-      for (i in na_indices) {
-        if (i > first_val_index && i <= last_val_index) measure_clean[i] <- interp_fun(time[i])
-      }
-    }
-    # Carry forward trailing missing values
-    if (last_val_index < length(measure)) {
-      measure_clean[(last_val_index + 1):length(measure)] <- measure[last_val_index]
-    }
+  # Interpolate embedded missing values; leading missing values stay NA
+  embedded <- !observed & idx > first_obs & idx < last_obs
+  if (any(embedded)) {
+    measure_clean[embedded] <- stats::approx(
+      time[observed], measure[observed],
+      xout = time[embedded], rule = 1
+    )$y
   }
-  # event = 1 means observed or interpolated;
-  # event = 0 means trailing carried-forward value
-  missing_vector <- rep(1, length(measure))
-  if (last_val_index < length(measure)) {
-    missing_vector[(last_val_index + 1):length(measure)] <- 0
-  }
-  list(data_no_missing_values = measure_clean, missing_vector = missing_vector)
+
+  # Carry forward trailing missing values, flagged as censored (event = 0)
+  trailing <- idx > last_obs
+  measure_clean[trailing] <- measure[last_obs]
+  list(data_no_missing_values = measure_clean, missing_vector = as.numeric(!trailing))
 }
 
 
@@ -74,205 +62,137 @@ process_data <- function(time, measure) {
 #'
 #' @export
 plot.tumr <- function(x, par = TRUE, fold = FALSE, lld = NULL, panel = FALSE, ind = FALSE, ...) {
-  if (!inherits(x, "tumr")) {
-    stop("x must be a tumr object created by tumr().", call. = FALSE)
-  }
-  show_individual <- ind || panel
+  value_col <- if (fold) "fold_change" else "volume"
+  dat <- prep_plot_data(x, lld)
+  med <- median_by_time(dat, x, value_col, par)
+  plot_title <- sprintf(
+    "%s over Time (%s Method)",
+    if (fold) "Fold Change" else "Volume",
+    if (par) "Parametric" else "Nonparametric"
+  )
+  draw_tumr_plot(dat, med, x, value_col, plot_title, show_ind = ind || panel, panel = panel)
+}
+
+
+# Complete the time grid, replace zeros, impute missing values, and compute
+# fold change. Returns one row per subject x time with columns id, group,
+# time, volume, event (1 = observed/interpolated, 0 = carried forward), and
+# fold_change.
+prep_plot_data <- function(x, lld = NULL) {
   id <- x$id
   time <- x$time
   measure <- x$measure
   group <- x$group
-  data <- x$data
 
-  # Complete missing time points within each subject
-  data <- data |>
+  dat <- x$data |>
     tidyr::complete(!!rlang::sym(id), !!rlang::sym(time)) |>
     dplyr::group_by(.data[[id]]) |>
     dplyr::arrange(.data[[time]], .by_group = TRUE) |>
     tidyr::fill(!!rlang::sym(group), .direction = "downup") |>
     dplyr::ungroup()
 
-  # Replace zero measurements by the global lower limit of detection or set by users
-  if (any(data[[measure]] == 0, na.rm = TRUE)) {
-    if (!is.null(lld)) {
-      lld_used <- lld
-    } else {
-      lld_used <- get_limit(x)
-    }
-    data[[measure]][!is.na(data[[measure]]) & data[[measure]] == 0] <- lld_used
+  if (any(dat[[measure]] == 0, na.rm = TRUE)) {
+    dat[[measure]] <- replace_zeros(dat[[measure]], lld %||% get_limit(x))
   }
 
-  # Process missing values subject by subject
-  processed_data <- data |>
+  dat |>
     dplyr::group_by(.data[[id]]) |>
-    dplyr::group_modify(
-      ~ {
-        .x <- .x |> dplyr::arrange(.data[[time]])
-        processed <- process_data(.x[[time]], .x[[measure]])
-        tibble::tibble(
-          !!group := .x[[group]],
-          !!time := .x[[time]],
-          volume = processed$data_no_missing_values,
-          event = processed$missing_vector
-        )
-      }
-    ) |>
+    dplyr::group_modify(~ {
+      processed <- process_data(.x[[time]], .x[[measure]])
+      tibble::tibble(
+        !!group := .x[[group]],
+        !!time := .x[[time]],
+        volume = processed$data_no_missing_values,
+        event = processed$missing_vector
+      )
+    }) |>
+    dplyr::mutate(fold_change = fold_change(.data$volume)) |>
     dplyr::ungroup()
+}
 
-  # Compute fold change within each subject
-  compute_fold_data <- function(df, time_var) {
-    df <- df |> dplyr::arrange(.data[[time_var]])
-    baseline <- df$volume[1]
-    if (is.na(baseline)) {
-      idx <- which(!is.na(df$volume))[1]
-      baseline <- if (!is.na(idx)) df$volume[idx] else NA_real_
-    }
-    if (is.na(baseline) || baseline <= 0) {
-      df$baseline <- baseline
-      df$fold_change <- NA_real_
-      return(df)
-    }
-    df$baseline <- baseline
-    df$fold_change <- df$volume / baseline
-    df
+
+# Fold change relative to the first non-missing value; NA if no usable baseline.
+# Assumes `volume` is sorted by time.
+fold_change <- function(volume) {
+  baseline <- volume[!is.na(volume)][1]
+  if (is.na(baseline) || baseline <= 0) {
+    return(rep(NA_real_, length(volume)))
   }
+  volume / baseline
+}
 
-  analysis_data <- processed_data |>
-    dplyr::group_by(.data[[id]]) |>
-    dplyr::group_modify(~ compute_fold_data(.x, time_var = time)) |>
-    dplyr::ungroup()
 
-  group_size <- analysis_data |>
+# Median of x under right-censoring, assuming log(x) is normal.
+median_par <- function(x, event) {
+  if (length(x) == 0 || any(x <= 0) || all(event == 0)) {
+    return(NA_real_)
+  }
+  if (all(event == 1) && length(unique(x)) == 1) {
+    return(x[1])
+  }
+  fit <- tryCatch(
+    survival::survreg(survival::Surv(log(x), event) ~ 1, dist = "gaussian"),
+    warning = function(w) NULL,
+    error = function(e) NULL
+  )
+  if (is.null(fit)) NA_real_ else exp(unname(stats::coef(fit)[1]))
+}
+
+
+# Kaplan-Meier median of x under right-censoring.
+median_np <- function(x, event) {
+  if (length(x) == 0) {
+    return(NA_real_)
+  }
+  fit <- tryCatch(survival::survfit(survival::Surv(x, event) ~ 1), error = function(e) NULL)
+  if (is.null(fit)) NA_real_ else unname(summary(fit)$table["median"])
+}
+
+
+# Median value at each time point within each group. The curve for a group is
+# stopped from the first time point at which at least 60% of its subjects are
+# censored onward. Returns only rows with a finite median.
+median_by_time <- function(dat, x, value_col, parametric = TRUE) {
+  id <- x$id
+  time <- x$time
+  group <- x$group
+  estimate <- if (parametric) median_par else median_np
+
+  group_size <- dat |>
     dplyr::distinct(.data[[group]], .data[[id]]) |>
     dplyr::count(.data[[group]], name = "group_n")
 
-  # Parametric median
-  get_parametric_summary <- function(df, value_col) {
-    x <- df[[value_col]]
-    event <- df$event
-    ok <- !is.na(x)
-    x <- x[ok]
-    event <- event[ok]
-    observed_n <- sum(event == 1)
-    censored_n <- sum(event == 0)
-    if (length(x) == 0 || any(x <= 0) || all(event == 0)) {
-      return(tibble::tibble(
-        MedianValue = NA_real_,
-        observed_n = observed_n,
-        censored_n = censored_n
-      ))
-    }
-    unique_x <- unique(x)
-    if (length(unique_x) == 1 && all(event == 1)) {
-      return(tibble::tibble(
-        MedianValue = unique_x[1],
-        observed_n = observed_n,
-        censored_n = censored_n
-      ))
-    }
-    y <- log(x)
-    fit <- tryCatch(
-      survival::survreg(survival::Surv(y, event) ~ 1, dist = "gaussian"),
-      warning = function(w) NULL,
-      error = function(e) NULL
-    )
-    if (is.null(fit)) {
-      return(tibble::tibble(
-        MedianValue = NA_real_,
-        observed_n = observed_n,
-        censored_n = censored_n
-      ))
-    }
-    med <- exp(stats::coef(fit)[1])
-    tibble::tibble(MedianValue = unname(med), observed_n = observed_n, censored_n = censored_n)
-  }
-
-  # Nonparametric median
-  get_nonparametric_summary <- function(df, value_col) {
-    x <- df[[value_col]]
-    event <- df$event
-    ok <- !is.na(x)
-    x <- x[ok]
-    event <- event[ok]
-    observed_n <- sum(event == 1)
-    censored_n <- sum(event == 0)
-    if (length(x) == 0) {
-      return(tibble::tibble(
-        MedianValue = NA_real_,
-        observed_n = observed_n,
-        censored_n = censored_n
-      ))
-    }
-    fit <- tryCatch(survival::survfit(survival::Surv(x, event) ~ 1), error = function(e) NULL)
-    if (is.null(fit)) {
-      return(tibble::tibble(
-        MedianValue = NA_real_,
-        observed_n = observed_n,
-        censored_n = censored_n
-      ))
-    }
-    med <- unname(summary(fit)$table["median"])
-    tibble::tibble(MedianValue = med, observed_n = observed_n, censored_n = censored_n)
-  }
-
-  value_col <- if (fold) "fold_change" else "volume"
-
-  if (par) {
-    summary_data <- analysis_data |>
-      dplyr::group_by(.data[[time]], .data[[group]]) |>
-      dplyr::group_modify(~ get_parametric_summary(.x, value_col = value_col)) |>
-      dplyr::ungroup()
-    plot_title <- if (fold) {
-      "Fold Change over Time (Parametric Method)"
-    } else {
-      "Volume over Time (Parametric Method)"
-    }
-  } else {
-    summary_data <- analysis_data |>
-      dplyr::group_by(.data[[time]], .data[[group]]) |>
-      dplyr::group_modify(~ get_nonparametric_summary(.x, value_col = value_col)) |>
-      dplyr::ungroup()
-    plot_title <- if (fold) {
-      "Fold Change over Time (Nonparametric Method)"
-    } else {
-      "Volume over Time (Nonparametric Method)"
-    }
-  }
-
-  # Stop median curve once at least 60% are censored
-  summary_data <- summary_data |>
+  dat |>
+    dplyr::filter(!is.na(.data[[value_col]])) |>
+    dplyr::group_by(.data[[time]], .data[[group]]) |>
+    dplyr::summarise(
+      MedianValue = estimate(.data[[value_col]], .data$event),
+      censored_n = sum(.data$event == 0),
+      .groups = "drop"
+    ) |>
     dplyr::left_join(group_size, by = group) |>
     dplyr::arrange(.data[[group]], .data[[time]]) |>
     dplyr::group_by(.data[[group]]) |>
-    dplyr::mutate(
-      stop_curve = (.data$censored_n / .data$group_n) >= 0.6,
-      stop_after = cumsum(.data$stop_curve) > 0,
-      MedianValue = dplyr::if_else(.data$stop_after, NA_real_, .data$MedianValue)
-    ) |>
-    dplyr::ungroup()
+    dplyr::mutate(stopped = cumsum(.data$censored_n / .data$group_n >= 0.6) > 0) |>
+    dplyr::ungroup() |>
+    dplyr::filter(!.data$stopped, is.finite(.data$MedianValue))
+}
 
-  if (fold) {
-    data_ind <- analysis_data |>
-      dplyr::filter(.data$event == 1, !is.na(.data$fold_change), is.finite(.data$fold_change))
-    y_ind <- "fold_change"
-    y_lab <- "Fold Change"
-  } else {
-    data_ind <- analysis_data |>
-      dplyr::filter(.data$event == 1, !is.na(.data$volume), is.finite(.data$volume))
-    y_ind <- "volume"
-    y_lab <- "Volume"
-  }
 
-  data_sum <- summary_data |> dplyr::filter(!is.na(.data$MedianValue), is.finite(.data$MedianValue))
-
+# Assemble the ggplot: optional individual trajectories plus median curves.
+draw_tumr_plot <- function(dat, med, x, value_col, plot_title, show_ind = FALSE, panel = FALSE) {
+  id <- x$id
+  time <- x$time
+  group <- x$group
   p <- ggplot2::ggplot()
-  if (show_individual) {
+  if (show_ind) {
+    data_ind <- dplyr::filter(dat, .data$event == 1, is.finite(.data[[value_col]]))
     p <- p +
       ggplot2::geom_line(
         data = data_ind,
         ggplot2::aes(
           x = .data[[time]],
-          y = .data[[y_ind]],
+          y = .data[[value_col]],
           group = .data[[id]],
           color = .data[[group]]
         ),
@@ -281,11 +201,16 @@ plot.tumr <- function(x, par = TRUE, fold = FALSE, lld = NULL, panel = FALSE, in
   }
   p <- p +
     ggplot2::geom_line(
-      data = data_sum,
+      data = med,
       ggplot2::aes(x = .data[[time]], y = .data[["MedianValue"]], color = .data[[group]]),
       linewidth = 1.2
     ) +
-    ggplot2::labs(x = time, y = y_lab, title = plot_title, color = group) +
+    ggplot2::labs(
+      x = time,
+      y = if (value_col == "fold_change") "Fold Change" else "Volume",
+      title = plot_title,
+      color = group
+    ) +
     ggplot2::theme_bw() +
     ggplot2::theme(panel.border = ggplot2::element_blank())
   if (panel) {

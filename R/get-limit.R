@@ -17,6 +17,19 @@
 #' @export
 get_limit <- function(x) {
   values <- x$data[[x$measure]]
-  min_nonzero <- min(values[values > 0], na.rm = TRUE)
-  return(min_nonzero / 2)
+  positive <- values[!is.na(values) & values > 0]
+  if (length(positive) == 0) {
+    stop(
+      "Cannot compute a detection limit: '", x$measure, "' has no positive values.",
+      call. = FALSE
+    )
+  }
+  min(positive) / 2
+}
+
+
+# Replace zero measurements with a lower limit of detection
+replace_zeros <- function(values, lld) {
+  values[!is.na(values) & values == 0] <- lld
+  values
 }

@@ -23,10 +23,7 @@ lmm <- function(tumr_obj, formula = NULL, ...) {
   measure <- tumr_obj$measure
   group <- tumr_obj$group
   data <- tumr_obj$data
-  # Replace zero values with the lower limit
-  limit <- get_limit(tumr_obj)
-  idx <- !is.na(data[[measure]]) & data[[measure]] == 0
-  data[[measure]][idx] <- limit
+  data[[measure]] <- replace_zeros(data[[measure]], get_limit(tumr_obj))
   if (is.null(formula)) {
     formula_string <- paste0(
       "log(",

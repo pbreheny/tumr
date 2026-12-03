@@ -33,9 +33,7 @@ quad <- function(tumr_obj, n_grid = 20, ...) {
     Volume = dplyr::all_of(measure),
     Treatment = dplyr::all_of(group)
   )
-  limit <- get_limit(tumr_obj)
-  idx <- !is.na(data$Volume) & data$Volume == 0
-  data$Volume[idx] <- limit
+  data$Volume <- replace_zeros(data$Volume, get_limit(tumr_obj))
   fit <- lme4::lmer(log(Volume) ~ (Time + I(Time^2)) * Treatment + (Time | ID), data = data, ...)
   time_grid <- seq(min(data$Time, na.rm = TRUE), max(data$Time, na.rm = TRUE), length.out = n_grid)
   emm <- emmeans::emmeans(

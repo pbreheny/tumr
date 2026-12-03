@@ -38,9 +38,7 @@ tumr_gam <- function(tumr_obj, n_grid = 20, ...) {
   data$ID <- factor(data$ID)
   data$Treatment <- factor(data$Treatment)
   ref_group <- levels(data$Treatment)[1]
-  limit <- get_limit(tumr_obj)
-  idx <- !is.na(data$Volume) & data$Volume == 0
-  data$Volume[idx] <- limit
+  data$Volume <- replace_zeros(data$Volume, get_limit(tumr_obj))
   formula_gam <- stats::as.formula(
     "log(Volume) ~ Treatment + s(Time, by = Treatment) + s(ID, bs = 're') + s(ID, Time, bs = 're')"
   )

@@ -1,4 +1,6 @@
-if (interactive()) library(tinytest)
+if (interactive()) {
+  library(tinytest)
+}
 
 # Simulated data: 6 subjects (M1-M6), 4 time points, 2 groups
 set.seed(1)

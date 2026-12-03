@@ -18,7 +18,7 @@
 #' @examples
 #' \dontrun{
 #' data("melanoma1")
-#' melanoma1$months <- melanoma1$Day / (365/12)
+#' melanoma1$months <- melanoma1$Day / (365 / 12)
 #' mel1 <- tumr(melanoma1, ID, months, Volume, Treatment)
 #' fit <- bhm(mel1)
 #' plot(fit, type = "predict")
@@ -26,7 +26,8 @@
 #' plot(fit, type = "contrast")
 #' plot(fit, type = "contrast") +
 #'   ggplot2::scale_x_continuous(
-#'     labels = function(z) scales::number(exp(z), 0.01))
+#'     labels = function(z) scales::number(exp(z), 0.01)
+#'   )
 #' plot(fit, type = "trace")
 #' }
 #'
@@ -49,17 +50,11 @@ plot.bhm <- function(x, type = c("predict", "slope", "contrast", "trace"), ...) 
       slope_g <- matrix(Slope_draws[, g], ncol = 1)
       int_g <- matrix(Int_draws[, g], ncol = 1)
       prod <- slope_g %*% t(t_grid)
-      mu_g <- sweep(prod, 1, int_g[,1], "+")
+      mu_g <- sweep(prod, 1, int_g[, 1], "+")
       q_list[[g]] <- apply(mu_g, 2, quantile, probs = c(0.025, 0.5, 0.975))
     }
     pred_df <- purrr::imap_dfr(q_list, function(q, g) {
-      tibble::tibble(
-        treatment = g,
-        t = t_grid,
-        lo = q[1, ],
-        mid = q[2, ],
-        hi = q[3, ]
-      )
+      tibble::tibble(treatment = g, t = t_grid, lo = q[1, ], mid = q[2, ], hi = q[3, ])
     })
     pred_df$treatment <- factor(
       pred_df$treatment,
@@ -94,31 +89,14 @@ plot.bhm <- function(x, type = c("predict", "slope", "contrast", "trace"), ...) 
 
   if (type == "slope") {
     slope_df <- emm_sum$slope_each
-    p <- ggplot2::ggplot(
-      slope_df,
-      ggplot2::aes(
-        x = .data$mean,
-        y = .data$treatment
-      )
-    ) +
+    p <- ggplot2::ggplot(slope_df, ggplot2::aes(x = .data$mean, y = .data$treatment)) +
       ggplot2::geom_segment(
-        ggplot2::aes(
-          x = .data$q5,
-          xend = .data$q95,
-          yend = .data$treatment
-        ),
+        ggplot2::aes(x = .data$q5, xend = .data$q95, yend = .data$treatment),
         linewidth = 6,
         color = "#b6dfe2"
       ) +
-      ggplot2::geom_point(
-        shape = 18,
-        size = 4,
-        color = "black"
-      ) +
-      ggplot2::labs(
-        x = "Day.trend (posterior mean with 90% credible interval)",
-        y = "Treatment"
-      ) +
+      ggplot2::geom_point(shape = 18, size = 4, color = "black") +
+      ggplot2::labs(x = "Day.trend (posterior mean with 90% credible interval)", y = "Treatment") +
       ggplot2::theme_minimal(base_size = 14)
 
     return(p)
@@ -126,27 +104,13 @@ plot.bhm <- function(x, type = c("predict", "slope", "contrast", "trace"), ...) 
 
   if (type == "contrast") {
     diff_df <- emm_sum$slope_diff
-    p <- ggplot2::ggplot(
-      diff_df,
-      ggplot2::aes(
-        x = .data$mean,
-        y = .data$contrast
-      )
-    ) +
+    p <- ggplot2::ggplot(diff_df, ggplot2::aes(x = .data$mean, y = .data$contrast)) +
       ggplot2::geom_segment(
-        ggplot2::aes(
-          x = .data$q5,
-          xend = .data$q95,
-          yend = .data$contrast
-        ),
+        ggplot2::aes(x = .data$q5, xend = .data$q95, yend = .data$contrast),
         linewidth = 6,
         color = "#b6dfe2"
       ) +
-      ggplot2::geom_point(
-        shape = 18,
-        size = 4,
-        color = "black"
-      ) +
+      ggplot2::geom_point(shape = 18, size = 4, color = "black") +
       ggplot2::labs(
         x = "Day.trend contrast (posterior mean with 90% credible interval)",
         y = "Contrast"

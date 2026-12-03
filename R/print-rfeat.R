@@ -6,6 +6,6 @@
 #' @returns relevant output
 #'
 #' @export
-print.rfeat <- function(x, ...){
+print.rfeat <- function(x, ...) {
   print(x$test)
 }

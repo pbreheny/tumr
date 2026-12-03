@@ -8,7 +8,7 @@
 #'
 #' @examples
 #' data(melanoma1)
-#' melanoma1$months <- melanoma1$Day / (365/12)
+#' melanoma1$months <- melanoma1$Day / (365 / 12)
 #' mel1 <- tumr(melanoma1, ID, months, Volume, Treatment)
 #' lmm1 <- lmm(mel1)
 #' check_exp(lmm1)
@@ -24,19 +24,11 @@ check_exp <- function(lmm_obj, type = c("time", "fitted", "qq")) {
   time_var <- info$Time
   group_var <- info$Group
   mf <- model.frame(fit)
-  diag_dat <- mf |>
-    dplyr::mutate(
-      fitted = stats::fitted(fit),
-      resid = stats::resid(fit)
-    )
+  diag_dat <- mf |> dplyr::mutate(fitted = stats::fitted(fit), resid = stats::resid(fit))
   if (type == "time") {
     p <- ggplot2::ggplot(
       diag_dat,
-      ggplot2::aes(
-        x = .data[[time_var]],
-        y = .data$resid,
-        color = .data[[group_var]]
-      )
+      ggplot2::aes(x = .data[[time_var]], y = .data$resid, color = .data[[group_var]])
     ) +
       ggplot2::geom_point(alpha = 0.5) +
       ggplot2::geom_smooth(
@@ -57,11 +49,7 @@ check_exp <- function(lmm_obj, type = c("time", "fitted", "qq")) {
   } else if (type == "fitted") {
     p <- ggplot2::ggplot(
       diag_dat,
-      ggplot2::aes(
-        x = .data$fitted,
-        y = .data$resid,
-        color = .data[[group_var]]
-      )
+      ggplot2::aes(x = .data$fitted, y = .data$resid, color = .data[[group_var]])
     ) +
       ggplot2::geom_point(alpha = 0.5) +
       ggplot2::geom_smooth(
@@ -81,10 +69,7 @@ check_exp <- function(lmm_obj, type = c("time", "fitted", "qq")) {
       ggplot2::theme(legend.position = "none")
   } else if (type == "qq") {
     qq <- stats::qqnorm(diag_dat$resid, plot.it = FALSE)
-    qq_dat <- data.frame(
-      theoretical = qq$x,
-      sample = qq$y
-    )
+    qq_dat <- data.frame(theoretical = qq$x, sample = qq$y)
     p <- ggplot2::ggplot(qq_dat, ggplot2::aes(x = .data$theoretical, y = .data$sample)) +
       ggplot2::geom_point(alpha = 0.7) +
       ggplot2::geom_abline(

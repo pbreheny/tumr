@@ -12,19 +12,14 @@
 #'
 #' @examples
 #' data(melanoma1)
-#' melanoma1$months <- melanoma1$Day / (365/12)
+#' melanoma1$months <- melanoma1$Day / (365 / 12)
 #' mel1 <- tumr(melanoma1, ID, months, Volume, Treatment)
 #' quad_obj <- quad(mel1)
 #'
 #' @export
-quad <- function(tumr_obj,
-                 n_grid = 20,
-                 ...) {
+quad <- function(tumr_obj, n_grid = 20, ...) {
   if (!inherits(tumr_obj, "tumr")) {
-    stop(
-      "tumr_obj must be a tumr object created by tumr().",
-      call. = FALSE
-    )
+    stop("tumr_obj must be a tumr object created by tumr().", call. = FALSE)
   }
   data <- tumr_obj$data
   id <- tumr_obj$id
@@ -41,16 +36,8 @@ quad <- function(tumr_obj,
   limit <- get_limit(tumr_obj)
   idx <- !is.na(data$Volume) & data$Volume == 0
   data$Volume[idx] <- limit
-  fit <- lme4::lmer(
-    log(Volume) ~ (Time + I(Time^2)) * Treatment + (Time | ID),
-    data = data,
-    ...
-  )
-  time_grid <- seq(
-    min(data$Time, na.rm = TRUE),
-    max(data$Time, na.rm = TRUE),
-    length.out = n_grid
-  )
+  fit <- lme4::lmer(log(Volume) ~ (Time + I(Time^2)) * Treatment + (Time | ID), data = data, ...)
+  time_grid <- seq(min(data$Time, na.rm = TRUE), max(data$Time, na.rm = TRUE), length.out = n_grid)
   emm <- emmeans::emmeans(
     fit,
     ~ Treatment | Time,
@@ -60,11 +47,11 @@ quad <- function(tumr_obj,
   contrast_obj <- emmeans::contrast(emm, "pairwise")
   contrast_df <- as.data.frame(stats::confint(contrast_obj))
   result <- list(
-    data         = data,
-    fit          = fit,
-    emm          = emm,
+    data = data,
+    fit = fit,
+    emm = emm,
     contrast_obj = contrast_obj,
-    contrast_df  = contrast_df
+    contrast_df = contrast_df
   )
   class(result) <- "quad"
   return(result)

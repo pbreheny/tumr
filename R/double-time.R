@@ -15,7 +15,7 @@
 #' @examples
 #' \dontrun{
 #' data(melanoma2)
-#' melanoma2$months <- melanoma2$Day / (365/12)
+#' melanoma2$months <- melanoma2$Day / (365 / 12)
 #' mel2 <- tumr(melanoma2, ID, months, Volume, Treatment)
 #' fit_bhm <- bhm(mel2)
 #' dtime(fit_bhm)
@@ -26,10 +26,7 @@
 #' @export
 dtime <- function(x, seed = NULL, nsim = 1000) {
   if (inherits(x, "bhm")) {
-    draws_slope <- posterior::as_draws_df(
-      x$fit$draws(variables = "Slope")
-    ) |>
-      as.data.frame()
+    draws_slope <- posterior::as_draws_df(x$fit$draws(variables = "Slope")) |> as.data.frame()
     draws_long <- draws_slope |>
       dplyr::select(dplyr::starts_with("Slope[")) |>
       tidyr::pivot_longer(
@@ -40,7 +37,7 @@ dtime <- function(x, seed = NULL, nsim = 1000) {
       dplyr::mutate(
         k = as.integer(sub("Slope\\[([0-9]+)\\]", "\\1", .data$parameter)),
         treatment = x$trt_levels[.data$k],
-        doubling_time = ifelse(.data$slope > 0, log(2)/.data$slope, Inf)
+        doubling_time = ifelse(.data$slope > 0, log(2) / .data$slope, Inf)
       )
     summary_tbl <- draws_long |>
       dplyr::group_by(.data$treatment) |>
@@ -59,7 +56,7 @@ dtime <- function(x, seed = NULL, nsim = 1000) {
   }
   if (inherits(x, "lmm")) {
     fit <- x$model_sum
-    time_var  <- x$relevant_info$Time
+    time_var <- x$relevant_info$Time
     group_var <- x$relevant_info$Group
     boot_fun_slope <- function(fit) {
       beta <- lme4::fixef(fit)
@@ -89,21 +86,21 @@ dtime <- function(x, seed = NULL, nsim = 1000) {
       lme4::bootMer(fit, FUN = boot_fun_slope, nsim = nsim)
     })
     dtime_mat <- ifelse(boot_res$t > 0, log(2) / boot_res$t, Inf)
-    summary_tbl <- as.data.frame(
-      t(apply(dtime_mat, 2, function(z) {
-        c(
-          mean   = mean(z),
-          median = median(z),
-          q2.5   = unname(quantile(z, 0.025)),
-          q97.5  = unname(quantile(z, 0.975))
-        )
-      }))
-    )
+    summary_tbl <- as.data.frame(t(apply(dtime_mat, 2, function(z) {
+      c(
+        mean = mean(z),
+        median = median(z),
+        q2.5 = unname(quantile(z, 0.025)),
+        q97.5 = unname(quantile(z, 0.975))
+      )
+    })))
     summary_tbl[[group_var]] <- rownames(summary_tbl)
     rownames(summary_tbl) <- NULL
     summary_tbl <- summary_tbl[, c(group_var, "mean", "median", "q2.5", "q97.5"), drop = FALSE]
-    summary_tbl[, c("mean", "median", "q2.5", "q97.5")] <-
-      round(summary_tbl[, c("mean", "median", "q2.5", "q97.5")], 2)
+    summary_tbl[, c("mean", "median", "q2.5", "q97.5")] <- round(
+      summary_tbl[, c("mean", "median", "q2.5", "q97.5")],
+      2
+    )
     return(list(
       method = "Tumor Doubling Time Based on Linear Mixed Model",
       message = "The model should demonstrate an exponential growth pattern.",

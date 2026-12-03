@@ -49,7 +49,7 @@ lmm <- function(tumr_obj, formula = NULL, ...) {
   model <- lme4::lmer(
     formula = formula,
     data = data,
-    control = lme4::lmerControl(optimizer = 'nlminbwrap'),
+    control = lme4::lmerControl(optimizer = "nlminbwrap"),
     ...
   )
   model_p <- lmerTest::as_lmerModLmerTest(model)

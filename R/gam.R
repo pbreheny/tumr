@@ -14,17 +14,14 @@
 #'
 #' @examples
 #' data(melanoma1)
-#' melanoma1$months <- melanoma1$Day / (365/12)
+#' melanoma1$months <- melanoma1$Day / (365 / 12)
 #' mel1 <- tumr(melanoma1, ID, months, Volume, Treatment)
 #' tumr_gam(mel1)
 #'
 #' @export
 tumr_gam <- function(tumr_obj, n_grid = 20, ...) {
   if (!inherits(tumr_obj, "tumr")) {
-    stop(
-      "tumr_obj must be a tumr object created by tumr().",
-      call. = FALSE
-    )
+    stop("tumr_obj must be a tumr object created by tumr().", call. = FALSE)
   }
   data <- tumr_obj$data
   id <- tumr_obj$id
@@ -44,22 +41,25 @@ tumr_gam <- function(tumr_obj, n_grid = 20, ...) {
   limit <- get_limit(tumr_obj)
   idx <- !is.na(data$Volume) & data$Volume == 0
   data$Volume[idx] <- limit
-  formula_gam <- stats::as.formula("log(Volume) ~ Treatment + s(Time, by = Treatment) + s(ID, bs = 're') + s(ID, Time, bs = 're')")
+  formula_gam <- stats::as.formula(
+    "log(Volume) ~ Treatment + s(Time, by = Treatment) + s(ID, bs = 're') + s(ID, Time, bs = 're')"
+  )
   # fit model
   fit <- mgcv::gam(formula = formula_gam, data = data, method = "REML", ...)
   # result
   result <- list(
-    fit           = fit,
-    data          = data,
-    formula       = formula_gam,
+    fit = fit,
+    data = data,
+    formula = formula_gam,
     relevant_info = list(
-      ID          = id,
-      Time        = time,
-      Measure     = measure,
-      Group       = group,
-      ref_group   = ref_group),
-      n_grid      = n_grid
-    )
+      ID = id,
+      Time = time,
+      Measure = measure,
+      Group = group,
+      ref_group = ref_group
+    ),
+    n_grid = n_grid
+  )
   class(result) <- "tumr_gam"
   return(result)
 }

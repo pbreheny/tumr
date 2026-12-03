@@ -26,9 +26,7 @@
 #' rfeat(melanoma_obj, comparison = "anova")
 #'
 #' @export
-rfeat <- function(tumr_obj = NULL,
-                  log = TRUE,
-                  comparison = c("t.test", "anova", "tukey", "both")) {
+rfeat <- function(tumr_obj = NULL, log = TRUE, comparison = c("t.test", "anova", "tukey", "both")) {
   if (!inherits(tumr_obj, "tumr")) {
     stop("tumr_obj must be a tumr object.")
   }
@@ -49,8 +47,10 @@ rfeat <- function(tumr_obj = NULL,
     i <- unique_ids[j]
     smaller <- data[data[[id]] == i, ]
     # Skip if insufficient data for linear model
-    if (nrow(smaller) < 2) next
-    if (log == FALSE){
+    if (nrow(smaller) < 2) {
+      next
+    }
+    if (log) {
       formula_str <- paste(measure, "~", time)
     } else {
       formula_str <- paste("log1p(", measure, ")", "~", time)
@@ -79,9 +79,12 @@ rfeat <- function(tumr_obj = NULL,
     )
   }
   relevant_info <- list(ID = id, Time = time, Measure = measure, Group = group)
-  result <- list(relevant_information = relevant_info, betas = betas, summary = betas_summary, test = stat_test)
+  result <- list(
+    relevant_information = relevant_info,
+    betas = betas,
+    summary = betas_summary,
+    test = stat_test
+  )
   class(result) <- "rfeat"
   return(result)
-  print(result)
 }
-

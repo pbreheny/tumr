@@ -5,8 +5,12 @@
 #'
 #' @returns A list with cleaned measurements and event indicators
 process_data <- function(time, measure) {
-  if (length(time) != length(measure)) stop("time and measure must have the same length.")
-  if (all(is.na(measure))) stop("Must have at least one non-missing value.")
+  if (length(time) != length(measure)) {
+    stop("time and measure must have the same length.")
+  }
+  if (all(is.na(measure))) {
+    stop("Must have at least one non-missing value.")
+  }
 
   na_indices <- which(is.na(measure))
   measure_clean <- measure
@@ -69,18 +73,9 @@ process_data <- function(time, measure) {
 #' plot(mel2, par = FALSE, fold = FALSE, panel = TRUE)
 #'
 #' @export
-plot.tumr <- function(x,
-                      par = TRUE,
-                      fold = FALSE,
-                      lld = NULL,
-                      panel = FALSE,
-                      ind = FALSE,
-                      ...) {
+plot.tumr <- function(x, par = TRUE, fold = FALSE, lld = NULL, panel = FALSE, ind = FALSE, ...) {
   if (!inherits(x, "tumr")) {
-    stop(
-      "x must be a tumr object created by tumr().",
-      call. = FALSE
-    )
+    stop("x must be a tumr object created by tumr().", call. = FALSE)
   }
   show_individual <- ind || panel
   id <- x$id
@@ -110,16 +105,18 @@ plot.tumr <- function(x,
   # Process missing values subject by subject
   processed_data <- data |>
     dplyr::group_by(.data[[id]]) |>
-    dplyr::group_modify(~ {
-      .x <- .x |> dplyr::arrange(.data[[time]])
-      processed <- process_data(.x[[time]], .x[[measure]])
-      tibble::tibble(
-        !!group := .x[[group]],
-        !!time := .x[[time]],
-        volume = processed$data_no_missing_values,
-        event = processed$missing_vector
-      )
-    }) |>
+    dplyr::group_modify(
+      ~ {
+        .x <- .x |> dplyr::arrange(.data[[time]])
+        processed <- process_data(.x[[time]], .x[[measure]])
+        tibble::tibble(
+          !!group := .x[[group]],
+          !!time := .x[[time]],
+          volume = processed$data_no_missing_values,
+          event = processed$missing_vector
+        )
+      }
+    ) |>
     dplyr::ungroup()
 
   # Compute fold change within each subject
@@ -206,10 +203,7 @@ plot.tumr <- function(x,
         censored_n = censored_n
       ))
     }
-    fit <- tryCatch(
-      survival::survfit(survival::Surv(x, event) ~ 1),
-      error = function(e) NULL
-    )
+    fit <- tryCatch(survival::survfit(survival::Surv(x, event) ~ 1), error = function(e) NULL)
     if (is.null(fit)) {
       return(tibble::tibble(
         MedianValue = NA_real_,
@@ -269,8 +263,7 @@ plot.tumr <- function(x,
     y_lab <- "Volume"
   }
 
-  data_sum <- summary_data |>
-    dplyr::filter(!is.na(.data$MedianValue), is.finite(.data$MedianValue))
+  data_sum <- summary_data |> dplyr::filter(!is.na(.data$MedianValue), is.finite(.data$MedianValue))
 
   p <- ggplot2::ggplot()
   if (show_individual) {
@@ -289,11 +282,7 @@ plot.tumr <- function(x,
   p <- p +
     ggplot2::geom_line(
       data = data_sum,
-      ggplot2::aes(
-        x = .data[[time]],
-        y = .data[["MedianValue"]],
-        color = .data[[group]]
-      ),
+      ggplot2::aes(x = .data[[time]], y = .data[["MedianValue"]], color = .data[[group]]),
       linewidth = 1.2
     ) +
     ggplot2::labs(x = time, y = y_lab, title = plot_title, color = group) +
@@ -301,11 +290,7 @@ plot.tumr <- function(x,
     ggplot2::theme(panel.border = ggplot2::element_blank())
   if (panel) {
     p <- p +
-      ggplot2::facet_wrap(
-        ggplot2::vars(!!rlang::sym(group)),
-        axes = "all",
-        axis.labels = "all"
-      ) +
+      ggplot2::facet_wrap(ggplot2::vars(!!rlang::sym(group)), axes = "all", axis.labels = "all") +
       ggplot2::theme(legend.position = "none")
   }
   p

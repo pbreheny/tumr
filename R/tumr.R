@@ -13,7 +13,7 @@
 #' tumr(breast, ID, Week, Volume, Treatment)
 #'
 #' @export
-tumr <- function(data, id, time, measure, group){
+tumr <- function(data, id, time, measure, group) {
   id <- as.character(substitute(id))
   time <- as.character(substitute(time))
   measure <- as.character(substitute(measure))
@@ -23,9 +23,11 @@ tumr <- function(data, id, time, measure, group){
   }
   # check time scale
   time_values <- data[[time]]
-  if (is.numeric(time_values) &&
-      any(!is.na(time_values)) &&
-      diff(range(time_values, na.rm = TRUE)) > 50) {
+  if (
+    is.numeric(time_values) &&
+      !all(is.na(time_values)) &&
+      diff(range(time_values, na.rm = TRUE)) > 50
+  ) {
     warning(
       paste0(
         "\n--------------------------------------------------------------------\n",
@@ -37,13 +39,7 @@ tumr <- function(data, id, time, measure, group){
       call. = FALSE
     )
   }
-  meta_data <- list(
-    id = id,
-    time = time,
-    measure = measure,
-    group = group,
-    data = data
-  )
+  meta_data <- list(id = id, time = time, measure = measure, group = group, data = data)
   class(meta_data) <- "tumr"
   return(meta_data)
 }

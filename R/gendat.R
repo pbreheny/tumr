@@ -6,38 +6,49 @@
 #' @param alpha Shape parameter for gamma distribution (default: 9)
 #' @param sd Noise (standard deviation, default: 100)
 #'
-#' @returns Y Observed measurements
-#' @returns M Idealized 'true' size for each mouse at each time (no error)
-#' @returns B 'True' growth rate for each mouse (in data-generating mechanism)
+#' @returns y Observed measurements
+#' @returns size Idealized 'true' size for each mouse at each time (no error)
+#' @returns rate 'True' growth rate for each mouse (in data-generating mechanism)
 #'
 #' @keywords internal
 #'
 #' @examples
 #' \dontrun{
-#' Data <- gendat(5, effect_size=2, m=6)
-#' matplot(Data$time, t(Data$Y[,,1]), lty=1, type='l',
-#'         col='#FF4E37', bty='n', las=1,
-#'         ylab=expression("Tumor volume "*(mm^3)), xlab='Day')
-#' matplot(Data$time, t(Data$Y[,,2]), lty=1,
-#'         type='l', col='#008DFF', add=TRUE)
+#' dat <- gendat(5, effect_size = 2, m = 6)
+#' matplot(dat$time, t(dat$y[, , 1]),
+#'   lty = 1, type = "l",
+#'   col = "#FF4E37", bty = "n", las = 1,
+#'   ylab = expression("Tumor volume " * (mm^3)), xlab = "Day"
+#' )
+#' matplot(dat$time, t(dat$y[, , 2]),
+#'   lty = 1,
+#'   type = "l", col = "#008DFF", add = TRUE
+#' )
 #' }
-gendat <- function(n, effect_size=2, m=3, alpha=9, sd=100) {
-  t1000 <- 21*c(1, effect_size)
+gendat <- function(n, effect_size = 2, m = 3, alpha = 9, sd = 100) {
+  t1000_group <- 21 * c(1, effect_size)
   g <- length(effect_size) + 1
-  time <- seq(0, max(t1000), length=m)
-  M <- array(NA, dim=c(n, m, g))
-  T1000 <- matrix(NA, n, g)
+  time <- seq(0, max(t1000_group), length = m)
+  size <- array(NA, dim = c(n, m, g))
+  t1000_subject <- matrix(NA, n, g)
   for (j in 1:g) {
-    T1000[,j] <- rgamma(n, alpha, alpha/t1000[j])
+    t1000_subject[, j] <- rgamma(n, alpha, alpha / t1000_group[j])
   }
-  B <- 800/T1000
+  rate <- 800 / t1000_subject
   for (i in 1:n) {
     for (k in 1:g) {
-      M[i,,k] <- 200 + time*B[i,k]
+      size[i, , k] <- 200 + time * rate[i, k]
     }
   }
-  Y <- M
-  Y[,-1,] <- Y[,-1,] + rnorm(n*(m-1)*g, sd=sd)
-  dimnames(Y) <- list(1:n, time, 1:g)
-  list(Y=Y, M=M, time=time, B=B, t1000=t1000, T1000=T1000)
+  y <- size
+  y[, -1, ] <- y[, -1, ] + rnorm(n * (m - 1) * g, sd = sd)
+  dimnames(y) <- list(1:n, time, 1:g)
+  list(
+    y = y,
+    size = size,
+    time = time,
+    rate = rate,
+    t1000_group = t1000_group,
+    t1000_subject = t1000_subject
+  )
 }

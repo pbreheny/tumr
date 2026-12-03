@@ -8,7 +8,7 @@
 #' @examples
 #' \dontrun{
 #' data(melanoma2)
-#' melanoma2$months <- melanoma2$Day / (365/12)
+#' melanoma2$months <- melanoma2$Day / (365 / 12)
 #' mel2 <- tumr(melanoma2, ID, months, Volume, Treatment)
 #' fit <- bhm(mel2)
 #' summary(fit)
@@ -16,7 +16,6 @@
 #'
 #' @export
 summary.bhm <- function(object, ...) {
-
   slope_each <- object$slope_each
   slope_diff <- object$slope_diff
   int_each <- object$int_each
@@ -26,11 +25,7 @@ summary.bhm <- function(object, ...) {
   int_each$exp_q5 <- exp(int_each$q5)
   int_each$exp_q95 <- exp(int_each$q95)
 
-  int_each <- int_each[, c(
-    "treatment",
-    "mean", "q5", "q95",
-    "exp_mean", "exp_q5", "exp_q95"
-  )]
+  int_each <- int_each[, c("treatment", "mean", "q5", "q95", "exp_mean", "exp_q5", "exp_q95")]
 
   # Slope
   slope_each$growth_factor_mean <- exp(slope_each$mean)
@@ -43,7 +38,9 @@ summary.bhm <- function(object, ...) {
 
   slope_each <- slope_each[, c(
     "treatment",
-    "mean", "q5", "q95",
+    "mean",
+    "q5",
+    "q95",
     "growth_factor_mean",
     "growth_factor_q5",
     "growth_factor_q95",
@@ -63,7 +60,9 @@ summary.bhm <- function(object, ...) {
 
   slope_diff <- slope_diff[, c(
     "contrast",
-    "mean", "q5", "q95",
+    "mean",
+    "q5",
+    "q95",
     "ratio_mean",
     "ratio_q5",
     "ratio_q95",
@@ -72,9 +71,5 @@ summary.bhm <- function(object, ...) {
     "pct_diff_q95"
   )]
 
-  return(list(
-    int_each = int_each,
-    slope_each = slope_each,
-    slope_diff = slope_diff
-  ))
+  return(list(int_each = int_each, slope_each = slope_each, slope_diff = slope_diff))
 }

@@ -6,6 +6,6 @@
 #' @returns relevant output
 #'
 #' @export
-print.lmm <- function(x, ...){
+print.lmm <- function(x, ...) {
   print(x$model)
 }

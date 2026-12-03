@@ -14,7 +14,7 @@
 #'
 #' @examples
 #' data(melanoma1)
-#' melanoma1$months <- melanoma1$Day / (365/12)
+#' melanoma1$months <- melanoma1$Day / (365 / 12)
 #' mel1 <- tumr(melanoma1, ID, months, Volume, Treatment)
 #' fit <- tumr_gam(mel1)
 #' summary(fit)
@@ -22,7 +22,7 @@
 #' @export
 summary.tumr_gam <- function(object, ...) {
   re_terms <- c("s(ID)", "s(ID,Time)")
-  em <- emmeans::emmeans(object$fit, specs = ~ Treatment, exclude = re_terms)
+  em <- emmeans::emmeans(object$fit, specs = ~Treatment, exclude = re_terms)
   con <- emmeans::contrast(em, method = "pairwise", adjust = "holm")
   pairwise_raw <- as.data.frame(con)
   pairwise_tests <- data.frame(
@@ -36,8 +36,8 @@ summary.tumr_gam <- function(object, ...) {
   pairwise_print$p.value <- formatC(pairwise_print$p.value, format = "f", digits = 4)
   print(pairwise_print, row.names = FALSE, quote = FALSE)
   invisible(list(
-    gam_summary    = summary(object$fit),
+    gam_summary = summary(object$fit),
     pairwise_tests = pairwise_tests,
-    relevant_info  = object$relevant_info
+    relevant_info = object$relevant_info
   ))
 }

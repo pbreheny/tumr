@@ -4,14 +4,14 @@
 \alias{tumr_power}
 \title{Power calculation for tumor growth}
 \usage{
-tumr_power(n, effect_size, N = 1000, ...)
+tumr_power(n, effect_size, n_sim = 1000, ...)
 }
 \arguments{
 \item{n}{Sample size per group.}
 
 \item{effect_size}{Treatment effect size.}
 
-\item{N}{Number of simulations. Default is 1000.}
+\item{n_sim}{Number of simulations. Default is 1000.}
 
 \item{...}{Additional arguments for data generation.}
 }
@@ -22,7 +22,7 @@ A data frame containing simulation settings and p-values.
 Estimates power using simulated tumor growth data and a response-feature analysis.
 }
 \examples{
-res <- tumr_power(8, 2, N = 10)
+res <- tumr_power(8, 2, n_sim = 10)
 mean(res$p < 0.05)
 
 }

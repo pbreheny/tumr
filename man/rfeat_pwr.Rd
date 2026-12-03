@@ -4,10 +4,10 @@
 \alias{rfeat_pwr}
 \title{Analysis based on response features}
 \usage{
-rfeat_pwr(Data, linear = TRUE)
+rfeat_pwr(dat, linear = TRUE)
 }
 \arguments{
-\item{Data}{From gendat}
+\item{dat}{From gendat}
 
 \item{linear}{Assume linear growth?}
 }

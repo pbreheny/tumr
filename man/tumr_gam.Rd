@@ -28,7 +28,7 @@ Generalized Additive Model for Tumor Growth Data
 }
 \examples{
 data(melanoma1)
-melanoma1$months <- melanoma1$Day / (365/12)
+melanoma1$months <- melanoma1$Day / (365 / 12)
 mel1 <- tumr(melanoma1, ID, months, Volume, Treatment)
 tumr_gam(mel1)
 

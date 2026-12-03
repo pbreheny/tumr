@@ -18,23 +18,27 @@ gendat(n, effect_size = 2, m = 3, alpha = 9, sd = 100)
 \item{sd}{Noise (standard deviation, default: 100)}
 }
 \value{
-Y Observed measurements
+y Observed measurements
 
-M Idealized 'true' size for each mouse at each time (no error)
+size Idealized 'true' size for each mouse at each time (no error)
 
-B 'True' growth rate for each mouse (in data-generating mechanism)
+rate 'True' growth rate for each mouse (in data-generating mechanism)
 }
 \description{
 Generate tumor data: Time to reach endpoint
 }
 \examples{
 \dontrun{
-Data <- gendat(5, effect_size=2, m=6)
-matplot(Data$time, t(Data$Y[,,1]), lty=1, type='l',
-        col='#FF4E37', bty='n', las=1,
-        ylab=expression("Tumor volume "*(mm^3)), xlab='Day')
-matplot(Data$time, t(Data$Y[,,2]), lty=1,
-        type='l', col='#008DFF', add=TRUE)
+dat <- gendat(5, effect_size = 2, m = 6)
+matplot(dat$time, t(dat$y[, , 1]),
+  lty = 1, type = "l",
+  col = "#FF4E37", bty = "n", las = 1,
+  ylab = expression("Tumor volume " * (mm^3)), xlab = "Day"
+)
+matplot(dat$time, t(dat$y[, , 2]),
+  lty = 1,
+  type = "l", col = "#008DFF", add = TRUE
+)
 }
 }
 \keyword{internal}

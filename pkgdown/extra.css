@@ -26,3 +26,24 @@ img.orcid {
 .navbar-dark input[type="search"] {
   background: #555;
 }
+
+.navbar .dropdown-menu {
+    max-height: none !important;
+    height: auto !important;
+    overflow-y: visible !important;
+}
+
+.navbar .dropdown-item {
+    padding-top: 2px;
+    padding-bottom: 2px;
+}
+
+.navbar .dropdown-header {
+    padding-top: 4px;
+    padding-bottom: 4px;
+}
+
+.navbar .dropdown-divider {
+    margin-top: 4px;
+    margin-bottom: 4px;
+}

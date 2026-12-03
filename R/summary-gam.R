@@ -22,7 +22,7 @@
 #' @export
 summary.tumr_gam <- function(object, ...) {
   re_terms <- c("s(ID)", "s(ID,Time)")
-  em <- emmeans::emmeans(object$fit, specs = ~Treatment, exclude = re_terms)
+  em <- emmeans::emmeans(object$fit, specs = ~Treatment, exclude = re_terms, data = object$data)
   con <- emmeans::contrast(em, method = "pairwise", adjust = "holm")
   pairwise_raw <- as.data.frame(con)
   pairwise_tests <- data.frame(

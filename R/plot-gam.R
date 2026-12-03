@@ -61,7 +61,8 @@ plot.tumr_gam <- function(x, type = c("predict", "contrast"), n_grid = NULL, ...
       x$fit,
       specs = ~ Treatment | Time,
       at = list(Time = time_grid),
-      exclude = re_terms
+      exclude = re_terms,
+      data = x$data
     )
     con <- emmeans::contrast(em, method = "pairwise", adjust = "none")
     contrast_raw <- as.data.frame(con)

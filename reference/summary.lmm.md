@@ -26,7 +26,7 @@ a summary of the lmm object
 ## Examples
 
 ``` r
-melanoma1$months <- melanoma1$Day / (365/12)
+melanoma1$months <- melanoma1$Day / (365 / 12)
 mel1 <- tumr(melanoma1, ID, months, Volume, Treatment)
 mel1_lmm <- lmm(mel1)
 summary(mel1_lmm)

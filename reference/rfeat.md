@@ -52,13 +52,13 @@ rfeat(breast_obj, comparison = "t.test")
 #>  Welch Two Sample t-test
 #> 
 #> data:  Beta by Group
-#> t = 0.64605, df = 24.351, p-value = 0.5243
+#> t = -0.18225, df = 17.852, p-value = 0.8574
 #> alternative hypothesis: true difference in means between group NR and group VEH is not equal to 0
 #> 95 percent confidence interval:
-#>  -0.3345751  0.6398147
+#>  -3041.298  2556.023
 #> sample estimates:
 #>  mean in group NR mean in group VEH 
-#>         0.8872739         0.7346541 
+#>          2326.506          2569.144 
 #> 
 
 data(melanoma1)
@@ -70,9 +70,9 @@ melanoma_obj <- tumr(melanoma1, ID, Day, Volume, Treatment)
 #> to a larger unit (e.g., from days to weeks or months).
 #> --------------------------------------------------------------------
 rfeat(melanoma_obj, comparison = "anova")
-#>             Df  Sum Sq  Mean Sq F value   Pr(>F)    
-#> Group        3 0.04132 0.013775    26.4 1.13e-08 ***
-#> Residuals   31 0.01618 0.000522                     
+#>             Df Sum Sq Mean Sq F value   Pr(>F)    
+#> Group        3   4645  1548.3   35.62 3.64e-10 ***
+#> Residuals   31   1347    43.5                     
 #> ---
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 ```

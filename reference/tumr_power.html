@@ -52,7 +52,7 @@
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">tumr_power</span><span class="op">(</span><span class="va">n</span>, <span class="va">effect_size</span>, N <span class="op">=</span> <span class="fl">1000</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">tumr_power</span><span class="op">(</span><span class="va">n</span>, <span class="va">effect_size</span>, n_sim <span class="op">=</span> <span class="fl">1000</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -67,7 +67,7 @@
 <dd><p>Treatment effect size.</p></dd>
 
 
-<dt id="arg-n">N<a class="anchor" aria-label="anchor" href="#arg-n"></a></dt>
+<dt id="arg-n-sim">n_sim<a class="anchor" aria-label="anchor" href="#arg-n-sim"></a></dt>
 <dd><p>Number of simulations. Default is 1000.</p></dd>
 
 
@@ -82,7 +82,7 @@
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu">tumr_power</span><span class="op">(</span><span class="fl">8</span>, <span class="fl">2</span>, N <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu">tumr_power</span><span class="op">(</span><span class="fl">8</span>, <span class="fl">2</span>, n_sim <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 
   |                                                                            
   |                                                                      |   0%
@@ -120,7 +120,7 @@
 </div>
 
 <div class="pkgdown-footer-right">
-  <p>Last updated: November 24, 2026</p>
+  <p>Last updated: December 03, 2026</p>
 </div>
 
     </footer></div>

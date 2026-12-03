@@ -39,7 +39,7 @@ A list with three components:
 ``` r
 if (FALSE) { # \dontrun{
 data(melanoma2)
-melanoma2$months <- melanoma2$Day / (365/12)
+melanoma2$months <- melanoma2$Day / (365 / 12)
 mel2 <- tumr(melanoma2, ID, months, Volume, Treatment)
 fit_bhm <- bhm(mel2)
 dtime(fit_bhm)

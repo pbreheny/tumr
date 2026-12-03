@@ -72,9 +72,9 @@ plot_mean <- function(data, group, time, measure, id,
                       stat = median, remove_na = FALSE,
                       ind = FALSE) {
   data_summary <- data |>
-    dplyr::group_by({{group}}, {{time}}) |>
+    dplyr::group_by({{ group }}, {{ time }}) |>
     dplyr::summarise(
-      measure = stat({{measure}}, na.rm = remove_na),
+      measure = stat({{ measure }}, na.rm = remove_na),
       .groups = "drop_last"
     ) |>
     dplyr::ungroup()
@@ -93,10 +93,10 @@ plot_mean <- function(data, group, time, measure, id,
       ggplot2::geom_line(
         data = data_full,
         ggplot2::aes(
-          x = {{time}},
-          y = {{measure}},
-          group = {{id}},
-          color = {{group}}
+          x = {{ time }},
+          y = {{ measure }},
+          group = {{ id }},
+          color = {{ group }}
         ),
         alpha = 0.5
       )
@@ -106,9 +106,9 @@ plot_mean <- function(data, group, time, measure, id,
     ggplot2::geom_line(
       data = data_summary,
       ggplot2::aes(
-        x = {{time}},
+        x = {{ time }},
         y = measure,
-        color = {{group}}
+        color = {{ group }}
       ),
       linewidth = 1.2
     ) +
@@ -133,7 +133,8 @@ parametric approach provided by `tumr`.
 ``` r
 
 plot_mean(melanoma2, Treatment, months, Volume, ID,
-          stat = mean)
+  stat = mean
+)
 plot(mel2, par = TRUE, fold = FALSE)
 ```
 

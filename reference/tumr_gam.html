@@ -83,7 +83,7 @@
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">melanoma1</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">melanoma1</span><span class="op">$</span><span class="va">months</span> <span class="op">&lt;-</span> <span class="va">melanoma1</span><span class="op">$</span><span class="va">Day</span> <span class="op">/</span> <span class="op">(</span><span class="fl">365</span><span class="op">/</span><span class="fl">12</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">melanoma1</span><span class="op">$</span><span class="va">months</span> <span class="op">&lt;-</span> <span class="va">melanoma1</span><span class="op">$</span><span class="va">Day</span> <span class="op">/</span> <span class="op">(</span><span class="fl">365</span> <span class="op">/</span> <span class="fl">12</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">mel1</span> <span class="op">&lt;-</span> <span class="fu"><a href="tumr.html">tumr</a></span><span class="op">(</span><span class="va">melanoma1</span>, <span class="va">ID</span>, <span class="va">months</span>, <span class="va">Volume</span>, <span class="va">Treatment</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">tumr_gam</span><span class="op">(</span><span class="va">mel1</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $fit</span>
@@ -706,7 +706,7 @@
 <span class="r-out co"><span class="r-pr">#&gt;</span> $formula</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> log(Volume) ~ Treatment + s(Time, by = Treatment) + s(ID, bs = "re") + </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     s(ID, Time, bs = "re")</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;environment: 0x58fd5b344230&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;environment: 0x5c3d383c1400&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $relevant_info</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $relevant_info$ID</span>
@@ -742,7 +742,7 @@
 </div>
 
 <div class="pkgdown-footer-right">
-  <p>Last updated: November 24, 2026</p>
+  <p>Last updated: December 03, 2026</p>
 </div>
 
     </footer></div>

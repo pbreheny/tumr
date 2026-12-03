@@ -39,7 +39,7 @@ A `ggplot` object.
 
 ``` r
 data(melanoma1)
-melanoma1$months <- melanoma1$Day / (365/12)
+melanoma1$months <- melanoma1$Day / (365 / 12)
 mel1 <- tumr(melanoma1, ID, months, Volume, Treatment)
 quad_obj <- quad(mel1)
 plot(quad_obj, type = "predict")

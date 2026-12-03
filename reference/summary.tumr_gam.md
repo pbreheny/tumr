@@ -37,7 +37,7 @@ An object of class `"summary.tumr_gam"` with components:
 
 ``` r
 data(melanoma1)
-melanoma1$months <- melanoma1$Day / (365/12)
+melanoma1$months <- melanoma1$Day / (365 / 12)
 mel1 <- tumr(melanoma1, ID, months, Volume, Treatment)
 fit <- tumr_gam(mel1)
 summary(fit)

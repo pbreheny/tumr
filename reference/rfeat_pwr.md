@@ -5,12 +5,12 @@ Analysis based on response features
 ## Usage
 
 ``` r
-rfeat_pwr(Data, linear = TRUE)
+rfeat_pwr(dat, linear = TRUE)
 ```
 
 ## Arguments
 
-- Data:
+- dat:
 
   From gendat
 

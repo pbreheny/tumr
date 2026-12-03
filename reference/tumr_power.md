@@ -6,7 +6,7 @@ analysis.
 ## Usage
 
 ``` r
-tumr_power(n, effect_size, N = 1000, ...)
+tumr_power(n, effect_size, n_sim = 1000, ...)
 ```
 
 ## Arguments
@@ -19,7 +19,7 @@ tumr_power(n, effect_size, N = 1000, ...)
 
   Treatment effect size.
 
-- N:
+- n_sim:
 
   Number of simulations. Default is 1000.
 
@@ -34,7 +34,7 @@ A data frame containing simulation settings and p-values.
 ## Examples
 
 ``` r
-res <- tumr_power(8, 2, N = 10)
+res <- tumr_power(8, 2, n_sim = 10)
 #> 
   |                                                                            
   |                                                                      |   0%

@@ -15,7 +15,7 @@ group-specific smooth term for time.
 
 ``` r
 
-melanoma1$months <- melanoma1$Day / (365/12)
+melanoma1$months <- melanoma1$Day / (365 / 12)
 mel1 <- tumr(melanoma1, ID, months, Volume, Treatment)
 fit <- tumr_gam(mel1)
 ```
@@ -39,7 +39,7 @@ summary(fit)
 
 ``` r
 
-plot(mel1) 
+plot(mel1)
 plot(mel1) + ggplot2::scale_y_log10()
 ```
 

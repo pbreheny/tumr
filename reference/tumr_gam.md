@@ -666,7 +666,7 @@ tumr_gam(mel1)
 #> $formula
 #> log(Volume) ~ Treatment + s(Time, by = Treatment) + s(ID, bs = "re") + 
 #>     s(ID, Time, bs = "re")
-#> <environment: 0x620590cad808>
+#> <environment: 0x5be62044a030>
 #> 
 #> $relevant_info
 #> $relevant_info$ID

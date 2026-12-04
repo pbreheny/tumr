@@ -18,9 +18,6 @@ Useful links:
 
 Authors:
 
-- Patrick Breheny <patrick-breheny@uiowa.edu>
-  ([ORCID](https://orcid.org/0000-0002-0650-1119))
-
 - Tian Zhao <gapomochi@gmail.com>
   ([ORCID](https://orcid.org/0009-0006-9527-286X))
 

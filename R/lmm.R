@@ -50,7 +50,7 @@ lmm <- function(tumr_obj, formula = NULL, ...) {
     ...
   )
   model_p <- lmerTest::as_lmerModLmerTest(model)
-  result <- list(relevant_info = relevant_info, model_sum = model, model = summary(model_p))
+  result <- list(relevant_info = relevant_info, model = model, model_sum = summary(model_p))
   class(result) <- "lmm"
   return(result)
 }

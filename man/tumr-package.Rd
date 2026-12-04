@@ -20,7 +20,6 @@ Useful links:
 
 Authors:
 \itemize{
-  \item Patrick Breheny \email{patrick-breheny@uiowa.edu} (\href{https://orcid.org/0000-0002-0650-1119}{ORCID})
   \item Tian Zhao \email{gapomochi@gmail.com} (\href{https://orcid.org/0009-0006-9527-286X}{ORCID})
   \item Sydney Plowman
 }

@@ -23,7 +23,5 @@ export(tumr)
 export(tumr_gam)
 export(tumr_power)
 import(stats)
-importFrom(rlang,
-  "%||%",
-  .data
-)
+importFrom(rlang,.data)
+importFrom(rlang,`%||%`)

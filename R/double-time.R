@@ -55,7 +55,7 @@ dtime <- function(x, seed = NULL, nsim = 1000) {
     ))
   }
   if (inherits(x, "lmm")) {
-    fit <- x$model_sum
+    fit <- x$model
     time_var <- x$relevant_info$Time
     group_var <- x$relevant_info$Group
     boot_fun_slope <- function(fit) {

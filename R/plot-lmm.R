@@ -18,7 +18,7 @@
 #' @export
 plot.lmm <- function(x, type = c("predict", "predict_fold", "contrast"), ...) {
   type <- match.arg(type)
-  model <- x$model_sum
+  model <- x$model
   if (type %in% c("predict", "predict_fold")) {
     pred <- ggeffects::ggpredict(
       model,

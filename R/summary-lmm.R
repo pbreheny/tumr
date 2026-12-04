@@ -15,13 +15,13 @@
 summary.lmm <- function(object, ...) {
   group_var <- object$relevant_info$Group
   overall_effect <- emmeans::emtrends(
-    object$model_sum,
+    object$model,
     ~1,
     var = object$relevant_info$Time,
     lmer.df = "satterthwaite"
   )
   effect_by_time <- emmeans::emtrends(
-    object$model_sum,
+    object$model,
     specs = reformulate(group_var),
     var = object$relevant_info$Time,
     lmer.df = "satterthwaite"

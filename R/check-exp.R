@@ -19,7 +19,7 @@ check_exp <- function(lmm_obj, type = c("time", "fitted", "qq")) {
   if (!inherits(lmm_obj, "lmm")) {
     stop("lmm_obj must be an object created by lmm().")
   }
-  fit <- lmm_obj$model_sum
+  fit <- lmm_obj$model
   info <- lmm_obj$relevant_info
   time_var <- info$Time
   group_var <- info$Group

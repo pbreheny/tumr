@@ -29,15 +29,14 @@ To create a `tumr` object, use the
 
 ``` r
 
-melanoma2$months <- melanoma2$Day / (365 / 12)
-mel2 <- tumr(melanoma2, ID, months, Volume, Treatment)
+mel2 <- tumr(melanoma2, ID, Day, Volume, Treatment)
 ```
 
 Column names can also be supplied as character strings:
 
 ``` r
 
-mel2 <- tumr(melanoma2, "ID", "months", "Volume", "Treatment")
+mel2 <- tumr(melanoma2, "ID", "Day", "Volume", "Treatment")
 ```
 
 The resulting object can be passed directly to other functions in the
@@ -132,9 +131,7 @@ parametric approach provided by `tumr`.
 
 ``` r
 
-plot_mean(melanoma2, Treatment, months, Volume, ID,
-  stat = mean
-)
+plot_mean(melanoma2, Treatment, Day, Volume, ID, stat = mean)
 plot(mel2, par = TRUE, fold = FALSE)
 ```
 
@@ -266,36 +263,36 @@ summary(lmm_mel2)
 ```
 
     $`overall effect of time`
-     1       months.trend    SE   df lower.CL upper.CL
-     overall         1.68 0.123 45.1     1.43     1.92
+     1       Day.trend      SE   df lower.CL upper.CL
+     overall    0.0551 0.00403 45.1    0.047   0.0632
 
     Results are averaged over the levels of: Treatment
     Degrees-of-freedom method: satterthwaite
     Confidence level used: 0.95
 
     $`slope of treatment over time`
-     Treatment months.trend    SE   df lower.CL upper.CL
-     A                 2.35 0.268 47.3    1.808     2.88
-     B                 1.23 0.270 39.9    0.681     1.77
-     C                 1.62 0.263 44.4    1.096     2.15
-     D                 1.68 0.287 58.8    1.110     2.26
-     E                 1.50 0.283 38.4    0.927     2.07
+     Treatment Day.trend      SE   df lower.CL upper.CL
+     A            0.0771 0.00880 47.3   0.0594   0.0948
+     B            0.0403 0.00886 39.9   0.0224   0.0582
+     C            0.0534 0.00863 44.4   0.0360   0.0708
+     D            0.0554 0.00945 58.8   0.0365   0.0743
+     E            0.0493 0.00930 38.4   0.0305   0.0681
 
     Degrees-of-freedom method: satterthwaite
     Confidence level used: 0.95
 
     $`test slope differences`
-     contrast estimate    SE   df t.ratio p.value
-     A - B      1.1203 0.380 43.3   2.949  0.0389
-     A - C      0.7217 0.375 45.8   1.924  0.3193
-     A - D      0.6618 0.393 53.0   1.685  0.4517
-     A - E      0.8471 0.389 42.3   2.175  0.2088
-     B - C     -0.3987 0.376 42.0  -1.059  0.8260
-     B - D     -0.4585 0.394 48.6  -1.164  0.7716
-     B - E     -0.2732 0.391 39.1  -0.699  0.9554
-     C - D     -0.0599 0.389 51.5  -0.154  0.9999
-     C - E      0.1255 0.386 41.0   0.325  0.9975
-     D - E      0.1854 0.403 47.2   0.460  0.9905
+     contrast estimate     SE   df t.ratio p.value
+     A - B     0.03683 0.0125 43.3   2.949  0.0389
+     A - C     0.02373 0.0123 45.8   1.924  0.3193
+     A - D     0.02176 0.0129 53.0   1.685  0.4517
+     A - E     0.02785 0.0128 42.3   2.175  0.2088
+     B - C    -0.01311 0.0124 42.0  -1.059  0.8260
+     B - D    -0.01508 0.0130 48.6  -1.164  0.7716
+     B - E    -0.00898 0.0128 39.1  -0.699  0.9554
+     C - D    -0.00197 0.0128 51.5  -0.154  0.9999
+     C - E     0.00413 0.0127 41.0   0.325  0.9975
+     D - E     0.00609 0.0133 47.2   0.460  0.9905
 
     Degrees-of-freedom method: satterthwaite
     P value adjustment: tukey method for comparing a family of 5 estimates 
@@ -370,12 +367,12 @@ dtime(lmm_mel2, seed = 123, nsim = 1000)
     [1] "The model should demonstrate an exponential growth pattern."
 
     $summary
-      Treatment mean median q2.5 q97.5
-    1         A 0.30   0.29 0.24  0.38
-    2         B 0.61   0.57 0.40  1.00
-    3         C 0.44   0.43 0.33  0.63
-    4         D 0.42   0.41 0.31  0.61
-    5         E 0.48   0.46 0.34  0.73
+      Treatment  mean median  q2.5 q97.5
+    1         A  9.07   8.93  7.19 11.69
+    2         B 18.47  17.44 12.03 30.32
+    3         C 13.36  13.00  9.90 19.03
+    4         D 12.83  12.47  9.41 18.60
+    5         E 14.62  13.96 10.27 22.10
 
 The `seed` argument ensures reproducibility, and `nsim` specifies the
 number of simulations.

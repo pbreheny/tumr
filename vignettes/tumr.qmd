@@ -26,15 +26,17 @@ Most functions in `tumr` operate on a `tumr` object, which stores the longitudin
 To create a `tumr` object, use the `tumr()` function:
 
 ```{r}
-melanoma2$months <- melanoma2$Day / (365 / 12)
-mel2 <- tumr(melanoma2, ID, months, Volume, Treatment)
+#| echo: true
+#| eval: true
+#| output: false
+mel2 <- tumr(melanoma2, ID, Day, Volume, Treatment)
 ```
 
 Column names can also be supplied as character strings:
 
 ```{r}
 #| eval: false
-mel2 <- tumr(melanoma2, "ID", "months", "Volume", "Treatment")
+mel2 <- tumr(melanoma2, "ID", "Day", "Volume", "Treatment")
 ```
 
 The resulting object can be passed directly to other functions in the package. The `tumr()` function also includes a built-in mechanism to check the scale of the time variable.
@@ -119,10 +121,7 @@ The following figure compares a naive mean-based visualization with the parametr
 #| fig-width: 4
 #| fig-height: 3.5
 
-plot_mean(melanoma2, Treatment, months, Volume, ID,
-  stat = mean
-)
-
+plot_mean(melanoma2, Treatment, Day, Volume, ID, stat = mean)
 plot(mel2, par = TRUE, fold = FALSE)
 ```
 
